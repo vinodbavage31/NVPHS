@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | N.V.P.H.S</title>
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Enhanced Admin Styles */
+        .header {
+            background: linear-gradient(to right, #ffffff, #f8f9fa);
+        }
+
+        .action-btn {
+            background: #EFF6FF;
+            border: none;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            color: var(--primary);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 5px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.delete {
+            background: #FEF2F2;
+            color: #DC2626;
+        }
+
+        .action-btn.delete:hover {
+            background: #DC2626;
+            color: white;
+        }
+
+        .search-bar {
+            background: white;
+            border: 1px solid #E5E7EB;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6B7280;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10B981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: #EF4444;
+        }
+
+        /* Stats Card Gradients */
+        .card-gradient-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+        }
+
+        .card-gradient-2 {
+            background: linear-gradient(135deg, #2af598 0%, #009efd 100%);
+            color: white !important;
+        }
+
+        .card-gradient-3 {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            color: #333 !important;
+        }
+
+        .card-gradient-1 h3,
+        .card-gradient-2 h3,
+        .card-gradient-3 h3 {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .card-gradient-1 .number,
+        .card-gradient-2 .number {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-graduation-cap"></i> N.V.P.H.S <span
+                    style="font-size:0.8rem; opacity: 0.8; margin-left: 5px;">Admin</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="showSection('overview')"><i class="fas fa-th-large"></i>
+                        Overview</a></li>
+                <li><a href="#" onclick="showSection('students')"><i class="fas fa-user-graduate"></i> Students</a></li>
+                <li><a href="#" onclick="showSection('teachers')"><i class="fas fa-chalkboard-teacher"></i> Teachers</a>
+                </li>
+                <li><a href="#" onclick="showSection('classes')"><i class="fas fa-layer-group"></i> Classes</a></li>
+                <li><a href="#" onclick="showSection('settings')"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div
+                        style="background:var(--white); color:var(--primary); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size: 1.2rem;">
+                        A</div>
+                    <div>
+                        <p style="color:white; font-weight:600;">Administrator</p>
+                        <p style="font-size: 0.8rem; opacity: 0.7;">School Principal</p>
+                    </div>
+                    <button onclick="AuthService.logout()" title="Logout"
+                        style="background:none; border:none; color:white; opacity:0.6; cursor:pointer; margin-left:auto;"><i
+                            class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h2 class="page-title" id="pageTitle">Dashboard Overview</h2>
+                    <p style="color: #6B7280; font-size: 0.9rem;">Welcome back, here's what's happening today.</p>
+                </div>
+                <!-- Global Search -->
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search..." id="globalSearch">
+                </div>
+            </header>
+
+            <div class="content-scroll">
+
+                <!-- SECTION: OVERVIEW -->
+                <div id="overview-section">
+                    <div class="card-grid">
+                        <div class="card card-gradient-1">
+                            <h3><i class="fas fa-user-graduate"></i> Total Students</h3>
+                            <div class="number" id="stats-students">0</div>
+                        </div>
+                        <div class="card card-gradient-2">
+                            <h3><i class="fas fa-chalkboard-teacher"></i> Total Teachers</h3>
+                            <div class="number" id="stats-teachers">0</div>
+                        </div>
+                        <div class="card card-gradient-3">
+                            <h3><i class="fas fa-layer-group"></i> Active Classes</h3>
+                            <div class="number" id="stats-classes">0</div>
+                            <h3 style="color:#555; margin-top:5px; font-size:0.8rem;">Session 2025-26</h3>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 2rem;">
+                        <div class="card" style="flex: 2;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                                <h3>Recent Admissions</h3>
+                                <a href="#" onclick="showSection('students')"
+                                    style="font-size:0.9rem; color:var(--primary); text-decoration:none;">View All</a>
+                            </div>
+                            <!-- Mock Mini Table -->
+                            <table style="font-size:0.9rem;">
+                                <tbody id="recent-students-tbody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card"
+                            style="flex: 1; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:1rem;">
+                            <h3>Quick Actions</h3>
+                            <button class="btn-primary" onclick="showSection('students'); openAddStudentModal()">
+                                <i class="fas fa-plus-circle"></i> Add New Student
+                            </button>
+                            <button class="btn-primary" style="background:var(--secondary-color); color:var(--primary);"
+                                onclick="showSection('teachers'); openAddTeacherModal()">
+                                <i class="fas fa-user-plus"></i> Add Teacher
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION: STUDENTS -->
+                <div id="students-section" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <div>
+                            <h3>Student Records</h3>
+                            <p style="color:#666; font-size:0.9rem;">Manage all student information.</p>
+                        </div>
+                        <div style="display:flex; gap:1rem;">
+                            <div class="search-bar">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Search students..." id="studentSearch">
+                            </div>
+                            <button class="btn-primary" onclick="openAddStudentModal()"><i class="fas fa-plus"></i> Add
+                                Student</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Guardian</th>
+                                    <th>Class</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body">
+                                <!-- JS Populates -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION: TEACHERS -->
+                <div id="teachers-section" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <div>
+                            <h3>Faculty Management</h3>
+                            <p style="color:#666; font-size:0.9rem;">Manage teachers and class assignments.</p>
+                        </div>
+                        <div style="display:flex; gap:1rem;">
+                            <div class="search-bar">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Search teachers..." id="teacherSearch">
+                            </div>
+                            <button class="btn-primary" onclick="openAddTeacherModal()"><i class="fas fa-plus"></i> Add
+                                Teacher</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Assigned Class</th>
+                                    <th>Subject</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-table-body">
+                                <!-- JS Populates -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION: CLASSES -->
+                <div id="classes-section" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h3>Active Classes</h3>
+                        <button class="btn-primary" onclick="openAddClassModal()"><i class="fas fa-plus"></i> Add
+                            Class</button>
+                    </div>
+                    <div class="card-grid" id="classes-grid"></div>
+                </div>
+
+                <div id="settings-section" style="display:none;">
+                    <h3>System Settings</h3>
+                    <div class="card">
+                        <div class="form-group">
+                            <label>School Name</label>
+                            <input type="text" class="form-control" value="N.V.P.H.S Khatak Chincholi">
+                        </div>
+                        <button class="btn-primary" onclick="showToast('Settings Saved!')">Save Changes</button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: Add/Edit Student -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('studentModal')">&times;</span>
+            <h2 style="margin-bottom:1.5rem;" id="modalTitle">Add New Student</h2>
+            <form id="studentForm">
+                <input type="hidden" id="st-id"> <!-- Hidden ID for Edit Mode -->
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" class="form-control" id="st-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input type="text" class="form-control" id="st-roll" required>
+                </div>
+                <div class="form-group">
+                    <label>Guardian Name</label>
+                    <input type="text" class="form-control" id="st-parent" required>
+                </div>
+                <div class="form-group">
+                    <label>Class</label>
+                    <select class="form-control" id="st-class">
+                        <!-- JS Fill -->
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;" id="modalBtn">Add Student</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add/Edit Teacher -->
+    <div class="modal" id="teacherModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('teacherModal')">&times;</span>
+            <h2 style="margin-bottom:1.5rem;" id="teacherModalTitle">Add New Teacher</h2>
+            <form id="teacherForm">
+                <input type="hidden" id="t-id">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" class="form-control" id="t-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="form-control" id="t-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Assigned Class</label>
+                    <select class="form-control" id="t-class">
+                        <!-- JS Fill -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" class="form-control" id="t-subject" required
+                        placeholder="e.g. Mathematics, Science">
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;" id="teacherModalBtn">Add Teacher</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add/Edit Class -->
+    <div class="modal" id="classModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('classModal')">&times;</span>
+            <h2 style="margin-bottom:1.5rem;" id="classModalTitle">Add New Class</h2>
+            <form id="classForm">
+                <input type="hidden" id="c-id">
+                <div class="form-group">
+                    <label>Class Name (e.g. 10th)</label>
+                    <input type="text" class="form-control" id="c-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Section (e.g. A)</label>
+                    <input type="text" class="form-control" id="c-section" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;" id="classModalBtn">Add Class</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span>Operation Successful</span>
+    </div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Auth Check
+        AuthService.checkAuth('admin');
+
+        // --- UX UTILS ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.querySelector('span').innerText = msg;
+            toast.className = isError ? 'toast error show' : 'toast show';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // --- NAVIGATION ---
+        function showSection(id) {
+            ['overview', 'students', 'teachers', 'classes', 'settings'].forEach(sec => {
+                const el = document.getElementById(sec + '-section');
+                if (el) el.style.display = 'none';
+            });
+            const target = document.getElementById(id + '-section');
+            if (target) target.style.display = 'block';
+
+            document.querySelectorAll('.nav-links a').forEach(a => {
+                a.classList.remove('active');
+                if (a.innerText.toLowerCase().includes(id)) a.classList.add('active');
+            });
+
+            // Update Header Title
+            const titles = {
+                overview: 'Dashboard Overview',
+                students: 'Student Records',
+                teachers: 'Faculty Management',
+                classes: 'Class Management',
+                settings: 'Settings'
+            };
+            document.getElementById('pageTitle').innerText = titles[id] || 'Dashboard';
+        }
+
+        // --- RENDER LOGIC ---
+        function render() {
+            const stats = DataService.getStats();
+            document.getElementById('stats-students').textContent = stats.students;
+            document.getElementById('stats-teachers').textContent = stats.teachers;
+            document.getElementById('stats-classes').textContent = stats.classes;
+
+            const students = DataService.getStudents();
+            const classes = DataService.getClasses();
+
+            // Populate Students Table
+            renderStudentsTable(students, classes);
+
+            // Populate Teachers Table
+            renderTeachersTable(DataService.getTeachers(), classes);
+
+            // Populate Recent Students (Top 3)
+            const recentTbody = document.getElementById('recent-students-tbody');
+            recentTbody.innerHTML = students.slice(-3).reverse().map(s => `
+                <tr>
+                    <td><div style="font-weight:600;">${s.name}</div><div style="color:#888; font-size:0.8rem;">${s.rollNo}</div></td>
+                    <td style="text-align:right;"><span style="background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:10px; font-size:0.75rem;">New</span></td>
+                </tr>
+            `).join('');
+
+            // Classes Select (Shared across modals)
+            const getOptions = (selectedId) => {
+                return classes.map(c =>
+                    `<option value="${c.id}" ${selectedId === c.id ? 'selected' : ''}>${c.name} (${c.section})</option>`
+                ).join('');
+            };
+            document.getElementById('st-class').innerHTML = getOptions(null);
+            document.getElementById('t-class').innerHTML = getOptions(null);
+
+            // Classes Grid
+            document.getElementById('classes-grid').innerHTML = classes.map(c => `
+                 <div class="card">
+                     <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3>Class ${c.name}</h3>
+                         <div style="display:flex; gap:0.5rem;">
+                            <button class="action-btn" onclick="editClass('${c.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete" onclick="deleteClass('${c.id}')"><i class="fas fa-trash"></i></button>
+                         </div>
+                     </div>
+                     <p style="margin-top:0.5rem; color:#666;">Section: ${c.section}</p>
+                     <p style="color:#666;">Students: ${students.filter(s => s.classId === c.id).length}</p>
+                 </div>
+            `).join('');
+        }
+
+        function renderStudentsTable(students, classes) {
+            const tbody = document.getElementById('student-table-body');
+            const query = document.getElementById('studentSearch').value.toLowerCase();
+            const filtered = students.filter(s =>
+                s.name.toLowerCase().includes(query) ||
+                s.rollNo.includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem;">No students found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => {
+                const cls = classes.find(c => c.id === s.classId);
+                const clsName = cls ? `${cls.name} - ${cls.section}` : 'N/A';
+                return `
+                    <tr>
+                        <td style="font-family:monospace; font-weight:600;">${s.rollNo}</td>
+                        <td>${s.name}</td>
+                        <td>${s.parentName}</td>
+                        <td><span style="background:#f3f4f6; padding:0.2rem 0.6rem; border-radius:4px; font-size:0.9rem;">${clsName}</span></td>
+                        <td>
+                            <button class="action-btn" onclick="editStudent('${s.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete" onclick="deleteStudent('${s.id}')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderTeachersTable(teachers, classes) {
+            const tbody = document.getElementById('teacher-table-body');
+            const query = document.getElementById('teacherSearch').value.toLowerCase();
+            const filtered = teachers.filter(t =>
+                t.name.toLowerCase().includes(query) ||
+                t.email.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem;">No teachers found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const cls = classes.find(c => c.id === t.assignedClassId);
+                return `
+                    <tr>
+                        <td><div style="font-weight:600;">${t.name}</div></td>
+                        <td>${t.email}</td>
+                        <td>${cls ? cls.name + ' (' + cls.section + ')' : '-'}</td>
+                        <td>${t.assignedSubject}</td>
+                        <td>
+                             <button class="action-btn" onclick="editTeacher('${t.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                             <button class="action-btn delete" onclick="deleteTeacher('${t.id}')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- MODAL UTILS ---
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // --- STUDENT LOGIC ---
+        function openAddStudentModal() {
+            document.getElementById('modalTitle').innerText = 'Add New Student';
+            document.getElementById('modalBtn').innerText = 'Add Student';
+            document.getElementById('st-id').value = '';
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentModal').classList.add('active');
+        }
+        function editStudent(id) {
+            const student = DataService.getStudentById(id);
+            if (!student) return;
+            document.getElementById('modalTitle').innerText = 'Edit Student';
+            document.getElementById('modalBtn').innerText = 'Update Student';
+            document.getElementById('st-id').value = student.id;
+            document.getElementById('st-name').value = student.name;
+            document.getElementById('st-roll').value = student.rollNo;
+            document.getElementById('st-parent').value = student.parentName;
+            document.getElementById('st-class').value = student.classId;
+            document.getElementById('studentModal').classList.add('active');
+        }
+        document.getElementById('studentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('st-name').value,
+                rollNo: document.getElementById('st-roll').value,
+                parentName: document.getElementById('st-parent').value,
+                classId: document.getElementById('st-class').value
+            };
+            const id = document.getElementById('st-id').value;
+            if (id) { DataService.updateStudent(id, data); showToast('Student updated!'); }
+            else { DataService.addStudent(data); showToast('Student added!'); }
+            closeModal('studentModal'); render();
+        });
+        function deleteStudent(id) {
+            if (confirm('Delete Student?')) { DataService.deleteStudent(id); render(); showToast('Deleted!'); }
+        }
+
+        // --- TEACHER LOGIC ---
+        function openAddTeacherModal() {
+            document.getElementById('teacherModalTitle').innerText = 'Add New Teacher';
+            document.getElementById('teacherModalBtn').innerText = 'Add Teacher';
+            document.getElementById('t-id').value = '';
+            document.getElementById('teacherForm').reset();
+            document.getElementById('teacherModal').classList.add('active');
+        }
+        function editTeacher(id) {
+            const teachers = DataService.getTeachers();
+            const t = teachers.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('teacherModalTitle').innerText = 'Edit Teacher';
+            document.getElementById('teacherModalBtn').innerText = 'Update Teacher';
+            document.getElementById('t-id').value = t.id;
+            document.getElementById('t-name').value = t.name;
+            document.getElementById('t-email').value = t.email;
+            document.getElementById('t-subject').value = t.assignedSubject;
+            document.getElementById('t-class').value = t.assignedClassId;
+            document.getElementById('teacherModal').classList.add('active');
+        }
+        document.getElementById('teacherForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('t-name').value,
+                email: document.getElementById('t-email').value,
+                assignedClassId: document.getElementById('t-class').value,
+                assignedSubject: document.getElementById('t-subject').value
+            };
+            const id = document.getElementById('t-id').value;
+            if (id) {
+                DataService.updateTeacher(id, data);
+                showToast('Teacher updated!');
+            } else {
+                const res = DataService.addTeacher(data);
+                showToast(`Teacher added! Login: ${res.username}`);
+            }
+            closeModal('teacherModal'); render();
+        });
+        function deleteTeacher(id) {
+            if (confirm('Delete Teacher?')) { DataService.deleteTeacher(id); render(); showToast('Deleted!'); }
+        }
+
+        // --- CLASS LOGIC ---
+        function openAddClassModal() {
+            document.getElementById('classModalTitle').innerText = 'Add New Class';
+            document.getElementById('classModalBtn').innerText = 'Add Class';
+            document.getElementById('c-id').value = '';
+            document.getElementById('classForm').reset();
+            document.getElementById('classModal').classList.add('active');
+        }
+        function editClass(id) {
+            const classes = DataService.getClasses();
+            const c = classes.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('classModalTitle').innerText = 'Edit Class';
+            document.getElementById('classModalBtn').innerText = 'Update Class';
+            document.getElementById('c-id').value = c.id;
+            document.getElementById('c-name').value = c.name;
+            document.getElementById('c-section').value = c.section;
+            document.getElementById('classModal').classList.add('active');
+        }
+        document.getElementById('classForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('c-name').value,
+                section: document.getElementById('c-section').value
+            };
+            const id = document.getElementById('c-id').value;
+            if (id) { DataService.updateClass(id, data); showToast('Class updated!'); }
+            else { DataService.addClass(data); showToast('Class added!'); }
+            closeModal('classModal'); render();
+        });
+        function deleteClass(id) {
+            if (confirm('Delete Class?')) { DataService.deleteClass(id); render(); showToast('Deleted!'); }
+        }
+
+        // Search Listeners
+        document.getElementById('studentSearch').addEventListener('input', render);
+        document.getElementById('teacherSearch').addEventListener('input', render);
+
+        // Init
+        render();
+
+    </script>
+</body>
+
+</html>

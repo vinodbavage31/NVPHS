@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | N.V.P.H.S</title>
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Student Specific Styles */
+        .header {
+            background: #fff;
+        }
+
+        /* Circular Progress for Attendance */
+        .progress-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--secondary-color) 0deg, #eee 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .progress-circle::before {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .progress-value {
+            position: relative;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .report-header {
+            display: none;
+        }
+
+        @media print {
+
+            .sidebar,
+            .header,
+            .btn-primary,
+            .nav-links {
+                display: none !important;
+            }
+
+            .dashboard-container {
+                display: block;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 0;
+            }
+
+            .content-scroll {
+                padding: 0;
+                overflow: visible;
+            }
+
+            .report-header {
+                display: block;
+                text-align: center;
+                margin-bottom: 2rem;
+                border-bottom: 2px solid #000;
+                padding-bottom: 1rem;
+            }
+
+            body {
+                background: white;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-user-graduate"></i> My Portal
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="showSection('overview')"><i class="fas fa-chart-pie"></i>
+                        Overview</a></li>
+                <li><a href="#" onclick="showSection('leaderboard')"><i class="fas fa-list-ol"></i> Class
+                        Leaderboard</a></li>
+                <li><a href="#" onclick="showSection('report')"><i class="fas fa-file-alt"></i> Report Card</a></li>
+                <li><a href="#" onclick="showSection('profile')"><i class="fas fa-id-card"></i> My Profile</a></li>
+            </ul>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div
+                        style="background:var(--accent-green); color:#fff; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">
+                        S</div>
+                    <div>
+                        <p style="color:white; font-weight:600;" id="s-name">Student</p>
+                        <p style="font-size:0.8rem; opacity:0.7;">Class: <span id="s-class-nav"></span></p>
+                    </div>
+                    <button onclick="AuthService.logout()" title="Logout"
+                        style="background:none; border:none; color:white; opacity:0.6; cursor:pointer; margin-left:auto;"><i
+                            class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h2 class="page-title" id="pageTitle">My Dashboard</h2>
+            </header>
+
+            <div class="content-scroll">
+
+                <!-- PRINT HEADER -->
+                <div class="report-header">
+                    <h1>N.V.P.H.S Khatak Chincholi</h1>
+                    <p>Official Student Progress Report</p>
+                </div>
+
+                <!-- OVERVIEW SECTION -->
+                <div id="overview-section">
+                    <div class="card-grid">
+                        <div class="card" style="text-align:center;">
+                            <h3>Overall Attendance</h3>
+                            <div class="progress-circle" id="att-circle">
+                                <span class="progress-value" id="att-val">0%</span>
+                            </div>
+                            <p id="att-text" style="color:#666; font-size:0.9rem;">0/0 Days Present</p>
+                        </div>
+                        <div class="card" style="text-align:center;">
+                            <h3>Class Rank</h3>
+                            <i class="fas fa-trophy" style="font-size:3rem; color: gold; margin: 1rem 0;"></i>
+                            <div class="number" style="color: var(--primary);" id="st-rank">--</div>
+                        </div>
+                        <div class="card" style="text-align:center;">
+                            <h3>Overall Percentage</h3>
+                            <i class="fas fa-percent"
+                                style="font-size:3rem; color: var(--accent-green); margin: 1rem 0;"></i>
+                            <div class="number" id="st-percent">--%</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 2rem;">
+                        <h3><i class="fas fa-chart-bar"></i> Subject Performance</h3>
+                        <div style="height:300px;">
+                            <canvas id="marksChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEADERBOARD SECTION -->
+                <div id="leaderboard-section" style="display:none;">
+                    <h3><i class="fas fa-trophy"></i> Class Leaderboard</h3>
+                    <p style="color:#666; margin-bottom:1.5rem;">Overall class rankings based on total marks obtained.
+                    </p>
+
+                    <div class="card table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Student Name</th>
+                                    <th>Total Marks</th>
+                                    <th>Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REPORT CARD SECTION -->
+                <div id="report-section" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h3>Academic Performance</h3>
+                        <button class="btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print
+                            Report</button>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-bottom:2rem;">
+                            <div>
+                                <p><strong>Name:</strong> <span id="r-name">--</span></p>
+                                <p><strong>Roll No:</strong> <span id="r-roll">--</span></p>
+                            </div>
+                            <div>
+                                <p><strong>Class:</strong> <span id="r-class">--</span></p>
+                                <p><strong>Guardian:</strong> <span id="r-parent">--</span></p>
+                            </div>
+                        </div>
+
+                        <div class="table-container" style="box-shadow:none; border:1px solid #eee; padding:0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Month</th>
+                                        <th>Marks Obtained</th>
+                                        <th>Total Marks</th>
+                                        <th>Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-tbody"></tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top:2rem; text-align:right;">
+                            <p><strong>Principal Signature:</strong> _________________</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROFILE SECTION -->
+                <div id="profile-section" style="display:none;">
+                    <div class="card" style="max-width:600px; margin:0 auto;">
+                        <h3>My Student Profile</h3>
+                        <div style="margin-top:1.5rem;">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" class="form-control" id="p-name" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Roll Number</label>
+                                <input type="text" class="form-control" id="p-roll" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Class</label>
+                                <input type="text" class="form-control" id="p-class" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Guardian Name</label>
+                                <input type="text" class="form-control" id="p-parent" disabled>
+                            </div>
+
+                            <hr style="margin:2rem 0; border:0; border-top:1px solid #eee;">
+
+                            <h4>Change Password</h4>
+                            <form id="stPasswordForm">
+                                <div class="form-group">
+                                    <input type="password" class="form-control" id="st-new-pass"
+                                        placeholder="New Password">
+                                </div>
+                                <button type="submit" class="btn-primary">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i> <span>Success!</span>
+    </div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        const user = AuthService.checkAuth('student');
+
+        if (user) {
+            const studentId = user.relatedId;
+            const student = DataService.getStudentById(studentId);
+
+            if (student) {
+                // Info Setup
+                document.getElementById('s-name').textContent = student.name;
+                document.getElementById('r-name').textContent = student.name;
+                document.getElementById('p-name').value = student.name;
+
+                document.getElementById('r-roll').textContent = student.rollNo;
+                document.getElementById('p-roll').value = student.rollNo;
+
+                document.getElementById('r-parent').textContent = student.parentName;
+                document.getElementById('p-parent').value = student.parentName;
+
+                const classes = DataService.getClasses();
+                const cls = classes.find(c => c.id === student.classId);
+                const clsName = cls ? `${cls.name} (${cls.section})` : 'N/A';
+                document.getElementById('s-class-nav').textContent = clsName;
+                document.getElementById('r-class').textContent = clsName;
+                document.getElementById('p-class').value = clsName;
+
+                // Stats
+                loadStats(student);
+            }
+        }
+
+        function loadStats(student) {
+            // Rank Calculation
+            const ranks = DataService.calculateRank(student.classId);
+            const myRank = ranks.find(r => r.student.id === student.id);
+            if (myRank) {
+                document.getElementById('st-percent').textContent = myRank.percentage + '%';
+                document.getElementById('st-rank').textContent = '#' + myRank.rank;
+            }
+
+            // Populate Leaderboard Table
+            const leaderboardBody = document.getElementById('leaderboard-tbody');
+            leaderboardBody.innerHTML = ranks.map(r => {
+                const isMe = r.student.id === student.id;
+                // Highlight Style
+                const rowStyle = isMe ? 'background-color: var(--primary); color: white; font-weight: bold; transform: scale(1.01); box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 8px;' : '';
+                const cellStyle = isMe ? 'border-bottom: none;' : ''; // Clean look
+
+                return `
+                    <tr style="${rowStyle}">
+                        <td style="${cellStyle}">${r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : '#' + r.rank))}</td>
+                        <td style="${cellStyle}">${r.student.name} ${isMe ? '(You)' : ''}</td>
+                        <td style="${cellStyle}">${r.total}</td>
+                        <td style="${cellStyle}">${r.percentage}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+
+            // Attendance
+            const atts = DataService.getStudentAttendance(student.id);
+            let totalP = 0, totalW = 0;
+            atts.forEach(a => { totalP += parseInt(a.present); totalW += parseInt(a.total); });
+            const attPct = totalW > 0 ? (totalP / totalW) * 100 : 0;
+
+            document.getElementById('att-val').textContent = Math.round(attPct) + '%';
+            document.getElementById('att-text').textContent = `${totalP}/${totalW} Days Present`;
+            document.getElementById('att-circle').style.background = `conic-gradient(var(--secondary-color) ${attPct * 3.6}deg, #eee 0deg)`;
+
+            // Charts & Report
+            const marks = DataService.getStudentMarks(student.id);
+            const subjects = [...new Set(marks.map(m => m.subject))];
+            const dataPts = subjects.map(sub => {
+                // Avg if multiple
+                const mks = marks.filter(m => m.subject === sub);
+                const sum = mks.reduce((a, b) => a + parseInt(b.marks), 0);
+                return Math.round(sum / mks.length);
+            });
+
+            new Chart(document.getElementById('marksChart'), {
+                type: 'bar',
+                data: {
+                    labels: subjects,
+                    datasets: [{ label: 'Average Marks', data: dataPts, backgroundColor: '#0A2342', borderRadius: 5 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+
+            // Report Table
+            document.getElementById('report-tbody').innerHTML = marks.map(m => `
+                <tr>
+                    <td>${m.subject}</td>
+                    <td>${m.month}</td>
+                    <td>${m.marks}</td>
+                    <td>${m.total}</td>
+                    <td>${m.marks >= 35 ? 'P' : 'F'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function showSection(id) {
+            ['overview', 'leaderboard', 'report', 'profile'].forEach(s => document.getElementById(s + '-section').style.display = 'none');
+            document.getElementById(id + '-section').style.display = 'block';
+            document.getElementById('pageTitle').textContent = id === 'leaderboard' ? 'Class Leaderboard' : (id.charAt(0).toUpperCase() + id.slice(1));
+
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => {
+                if (a.onclick.toString().includes(id)) a.classList.add('active');
+            });
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.querySelector('span').innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        document.getElementById('stPasswordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const p = document.getElementById('st-new-pass').value;
+            if (p) { DataService.updatePassword(user.id, p); showToast('Password Updated'); }
+        });
+    </script>
+</body>
+
+</html>

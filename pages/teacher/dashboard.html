@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard | N.V.P.H.S</title>
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Shared premium styles */
+        .header {
+            background: linear-gradient(to right, #ffffff, #f8f9fa);
+        }
+
+        .card-gradient-1 {
+            background: linear-gradient(135deg, #FF9966 0%, #FF5E62 100%);
+            color: white !important;
+        }
+
+        .card-gradient-2 {
+            background: linear-gradient(135deg, #1fa2ff 0%, #12d8fa 100%);
+            color: white !important;
+        }
+
+        .card-gradient-1 h3,
+        .card-gradient-2 h3 {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .card-gradient-1 .number,
+        .card-gradient-2 .number {
+            color: white;
+        }
+
+        .search-bar {
+            background: white;
+            border: 1px solid #E5E7EB;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            width: 250px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6B7280;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10B981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .profile-img-lg {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-chalkboard-teacher"></i> Faculty Portal
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="showSection('home')"><i class="fas fa-home"></i> Dashboard</a>
+                </li>
+                <li><a href="#" onclick="showSection('marks')"><i class="fas fa-marker"></i> Marks Entry</a></li>
+                <li><a href="#" onclick="showSection('attendance')"><i class="fas fa-calendar-check"></i> Attendance</a>
+                </li>
+                <li><a href="#" onclick="showSection('students')"><i class="fas fa-users"></i> Students</a></li>
+                <li><a href="#" onclick="showSection('profile')"><i class="fas fa-user-circle"></i> My Profile</a></li>
+            </ul>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div
+                        style="background:#FBBF24; color:#fff; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.2rem;">
+                        T</div>
+                    <div>
+                        <p style="color:white; font-weight:600;" id="t-name">Teacher</p>
+                        <p style="font-size:0.8rem; opacity:0.7;" id="t-class-label">Class Teacher</p>
+                    </div>
+                    <button onclick="AuthService.logout()" title="Logout"
+                        style="background:none; border:none; color:white; opacity:0.6; cursor:pointer; margin-left:auto;"><i
+                            class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h2 class="page-title" id="pageTitle">Overview</h2>
+                <!-- Global date display or generic info -->
+                <div style="color: #666; font-size: 0.9rem;">
+                    <i class="far fa-calendar-alt"></i> <span id="currentDate"></span>
+                </div>
+            </header>
+
+            <div class="content-scroll">
+
+                <!-- HOME SECTION -->
+                <div id="home-section">
+                    <div class="card-grid">
+                        <div class="card card-gradient-1">
+                            <h3><i class="fas fa-layer-group"></i> My Class</h3>
+                            <div class="number" id="h-class">--</div>
+                        </div>
+                        <div class="card card-gradient-2">
+                            <h3><i class="fas fa-user-graduate"></i> Total Students</h3>
+                            <div class="number" id="h-students">0</div>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fas fa-book"></i> Assigned Subject</h3>
+                            <div class="number" style="font-size:1.5rem; color:var(--primary);" id="h-subject">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MARKS ENTRY SECTION -->
+                <div id="marks-section" style="display:none;">
+                    <div class="card" style="margin-bottom:2rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3><i class="fas fa-pencil-alt"></i> Update Marks</h3>
+                            <select class="form-control" id="exam-month" style="width:200px;">
+                                <option value="June">Month: June</option>
+                                <option value="July">Month: July</option>
+                                <option value="August">Month: August</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Marks (Out of 100)</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marks-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ATTENDANCE SECTION -->
+                <div id="attendance-section" style="display:none;">
+                    <div class="card" style="margin-bottom:2rem;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                            <div>
+                                <h3><i class="fas fa-calendar-check"></i> Monthly Attendance Log</h3>
+                                <p style="font-size:0.9rem; color:#666;">Update total present days for each student.</p>
+                            </div>
+                            <div style="display:flex; gap:1rem; align-items:center;">
+                                <input type="number" id="total-working-days" class="form-control"
+                                    placeholder="Total Working Days" style="width:180px;">
+                                <select class="form-control" id="att-month" style="width:150px;">
+                                    <option value="June">June</option>
+                                    <option value="July">July</option>
+                                    <option value="August">August</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student</th>
+                                    <th>Days Present</th>
+                                    <th>% (Auto)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- STUDENTS LIST SECTION -->
+                <div id="students-section" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h3>My Class Roster</h3>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search students..." id="studentSearch">
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Guardian</th>
+                                    <th>Performance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-list-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PROFILE SECTION -->
+                <div id="profile-section" style="display:none;">
+                    <div style="max-width:600px; margin:0 auto;">
+                        <div class="card" style="text-align:center; padding-top:3rem;">
+                            <div class="profile-img-lg" id="p-avatar">T</div>
+                            <h2 id="p-name">Teacher Name</h2>
+                            <p style="color:#666;">Faculty Member</p>
+
+                            <hr style="margin:2rem 0; border:0; border-top:1px solid #eee;">
+
+                            <div style="text-align:left;">
+                                <h3 style="margin-bottom:1rem;">Account Settings</h3>
+                                <form id="passwordForm">
+                                    <div class="form-group">
+                                        <label>New Password</label>
+                                        <input type="password" class="form-control" id="new-pass" required
+                                            minlength="6">
+                                    </div>
+                                    <button type="submit" class="btn-primary">Update Password</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i> <span>Success!</span>
+    </div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        const user = AuthService.checkAuth('teacher');
+        let currentTeacher = null;
+        let myClassId = null;
+
+        // Setup Date
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        if (user) {
+            const teachers = DataService.getTeachers();
+            currentTeacher = teachers.find(t => t.id === user.relatedId);
+
+            if (currentTeacher) {
+                // Pre-fill Profile Info
+                document.getElementById('t-name').textContent = currentTeacher.name.split(' ')[0];
+                document.getElementById('p-name').textContent = currentTeacher.name;
+                document.getElementById('p-avatar').textContent = currentTeacher.name.charAt(0);
+
+                document.getElementById('h-subject').textContent = currentTeacher.assignedSubject;
+                myClassId = currentTeacher.assignedClassId;
+
+                // Get Class Name
+                const classes = DataService.getClasses();
+                const cls = classes.find(c => c.id === myClassId);
+                const clsName = cls ? `${cls.name} (${cls.section})` : 'N/A';
+                document.getElementById('h-class').textContent = clsName;
+                document.getElementById('t-class-label').textContent = 'Class Teacher: ' + clsName;
+
+                loadData();
+            }
+        }
+
+        function loadData() {
+            const students = DataService.getStudentsByClass(myClassId);
+            document.getElementById('h-students').textContent = students.length;
+
+            renderMarksTable(students);
+            renderAttendanceTable(students);
+            renderStudentList(students);
+        }
+
+        function showSection(id) {
+            const sections = ['home', 'marks', 'attendance', 'students', 'profile'];
+            sections.forEach(s => document.getElementById(s + '-section').style.display = 'none');
+            document.getElementById(id + '-section').style.display = 'block';
+
+            // Update Scroll
+            document.querySelector('.content-scroll').scrollTop = 0;
+
+            // Update Header
+            const titles = {
+                home: 'Dashboard Overview', marks: 'Marks Management', attendance: 'Attendance Log', students: 'Student Directory', profile: 'My Profile'
+            };
+            document.getElementById('pageTitle').innerText = titles[id];
+
+            // Active Nav
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => {
+                if (a.onclick.toString().includes(id)) a.classList.add('active');
+            });
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.querySelector('span').innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // --- MARKS ---
+        function renderMarksTable(students) {
+            const month = document.getElementById('exam-month').value;
+            const marks = DataService.getMarks();
+            const tbody = document.getElementById('marks-tbody');
+
+            tbody.innerHTML = students.map(s => {
+                const markEntry = marks.find(m => m.studentId === s.id && m.subject === currentTeacher.assignedSubject && m.month === month);
+                const val = markEntry ? markEntry.marks : '';
+                return `
+                    <tr>
+                        <td style="font-weight:600;">${s.rollNo}</td>
+                        <td>${s.name}</td>
+                        <td>
+                            <input type="number" id="m-${s.id}" value="${val}" class="form-control" style="width:80px; text-align:center;" min="0" max="100">
+                        </td>
+                        <td>${val >= 35 ? '<span style="color:green; font-weight:600;">Pass</span>' : (val ? '<span style="color:red; font-weight:600;">Fail</span>' : '-')}</td>
+                        <td><button class="btn-primary" style="padding:0.3rem 0.8rem; font-size:0.9rem;" onclick="saveMark('${s.id}')">Save</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.saveMark = (sid) => {
+            const val = document.getElementById(`m-${sid}`).value;
+            if (val === '') return;
+            DataService.addMarks({
+                studentId: sid, subject: currentTeacher.assignedSubject, marks: parseInt(val), total: 100, month: document.getElementById('exam-month').value
+            });
+            showToast('Marks Saved');
+            renderMarksTable(DataService.getStudentsByClass(myClassId)); // Refresh for Pass/Fail status
+        };
+
+        document.getElementById('exam-month').addEventListener('change', () => renderMarksTable(DataService.getStudentsByClass(myClassId)));
+
+        // --- ATTENDANCE ---
+        function renderAttendanceTable(students) {
+            const month = document.getElementById('att-month').value;
+            const allAtt = DataService.getAttendance();
+            const tbody = document.getElementById('attendance-tbody');
+
+            // Try to find a total working day default
+            const anyAtt = allAtt.find(a => a.month === month);
+            if (anyAtt && !document.getElementById('total-working-days').value) {
+                document.getElementById('total-working-days').value = anyAtt.total;
+            } else if (!document.getElementById('total-working-days').value) {
+                document.getElementById('total-working-days').value = 25; // Default
+            }
+
+            tbody.innerHTML = students.map(s => {
+                const att = allAtt.find(a => a.studentId === s.id && a.month === month);
+                const present = att ? att.present : '';
+                const total = document.getElementById('total-working-days').value;
+                const pct = (present && total) ? Math.round((present / total) * 100) : 0;
+
+                return `
+                    <tr>
+                        <td style="font-weight:600;">${s.rollNo}</td>
+                        <td>${s.name}</td>
+                        <td><input type="number" id="att-p-${s.id}" value="${present}" class="form-control" style="width:80px;" placeholder="Days"></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:0.5rem;">
+                                <div style="flex:1; height:6px; background:#eee; border-radius:3px; overflow:hidden;">
+                                    <div style="width:${pct}%; background:${pct < 75 ? '#EF4444' : '#10B981'}; height:100%;"></div>
+                                </div>
+                                <span style="font-size:0.8rem;">${pct}%</span>
+                            </div>
+                        </td>
+                        <td><button class="btn-primary" style="padding:0.3rem 0.8rem; font-size:0.9rem;" onclick="saveAttendance('${s.id}')">Update</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.saveAttendance = (sid) => {
+            const present = document.getElementById(`att-p-${sid}`).value;
+            const total = document.getElementById('total-working-days').value;
+            if (present === '' || total === '') { alert('Enter days'); return; }
+
+            DataService.saveAttendance({
+                studentId: sid, month: document.getElementById('att-month').value, present: parseInt(present), total: parseInt(total)
+            });
+            showToast('Attendance Updated');
+            renderAttendanceTable(DataService.getStudentsByClass(myClassId)); // Refresh bars
+        };
+
+        document.getElementById('att-month').addEventListener('change', () => renderAttendanceTable(DataService.getStudentsByClass(myClassId)));
+
+
+        // --- STUDENT LIST ---
+        function renderStudentList(students) {
+            const marks = DataService.getMarks();
+            const tbody = document.getElementById('student-list-tbody');
+            const search = document.getElementById('studentSearch').value.toLowerCase();
+
+            const filtered = students.filter(s => s.name.toLowerCase().includes(search));
+
+            tbody.innerHTML = filtered.map(s => {
+                // Calculate Average
+                const sMarks = marks.filter(m => m.studentId === s.id);
+                const total = sMarks.reduce((a, b) => a + parseInt(b.marks), 0);
+                const avg = sMarks.length ? Math.round(total / sMarks.length) : 'N/A';
+
+                return `
+                    <tr>
+                        <td>${s.rollNo}</td>
+                        <td>${s.name}</td>
+                        <td>${s.parentName}</td>
+                        <td><span style="font-weight:bold; color:var(--primary);">${avg}%</span> (Avg)</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        document.getElementById('studentSearch').addEventListener('input', () => renderStudentList(DataService.getStudentsByClass(myClassId)));
+
+        // --- PASSWORD UPDATE ---
+        document.getElementById('passwordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newP = document.getElementById('new-pass').value;
+            AuthService.getUser().password = newP; // Simple Update for Session
+            // Persistence
+            DataService.updatePassword(user.id, newP);
+            showToast('Password Updated');
+            document.getElementById('passwordForm').reset();
+        });
+
+    </script>
+</body>
+
+</html>

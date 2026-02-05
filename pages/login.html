@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | N.V.P.H.S Khatak Chincholi</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 2rem;
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(244, 211, 94, 0.2);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .role-badge {
+            background: var(--background-light);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            border: 1px solid #eee;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fas fa-graduation-cap"
+                style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+            <h2>Welcome Back</h2>
+            <div id="roleDisplay" class="role-badge">User Login</div>
+        </div>
+
+        <div id="errorMsg" class="error-msg"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+
+        <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+
+        <div
+            style="margin-top: 2rem; font-size: 0.8rem; color: #aaa; text-align: left; border-top: 1px solid #eee; padding-top: 1rem;">
+            <strong>Demo Credentials:</strong><br>
+            Admin: admin / password123<br>
+            Teacher: teacher1 / password123<br>
+            Student: parent1 / password123
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Get role from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const role = urlParams.get('role') || 'user';
+
+        // Update UI based on role
+        const roleDisplay = document.getElementById('roleDisplay');
+        roleDisplay.textContent = role.charAt(0).toUpperCase() + role.slice(1) + ' Login';
+
+        // Form Handle
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            const result = AuthService.login(u, p);
+
+            if (result.success) {
+                // Redirect based on role
+                const userRole = result.user.role;
+                if (userRole === 'admin') window.location.href = 'admin/dashboard.html';
+                else if (userRole === 'teacher') window.location.href = 'teacher/dashboard.html';
+                else if (userRole === 'student') window.location.href = 'student/dashboard.html';
+                else alert('Unknown role');
+            } else {
+                const err = document.getElementById('errorMsg');
+                err.textContent = result.message;
+                err.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>
